@@ -411,14 +411,13 @@ class TestNotebookCellAttachments:
         without the notebook media type."""
         client, conn, _ = _make_client_and_persona()
         _write_notebook(tmp_path, "nb.ipynb", ("c1", "x = 1\n"))
-        raw = {
-            "value": "nb.ipynb",
-            "type": "notebook",
-            "mimetype": NOTEBOOK_MIME,
-            "cells": [{"input_type": "code"}],
-        }
+        empty_id = NotebookAttachment(
+            value="nb.ipynb",
+            mimetype=NOTEBOOK_MIME,
+            cells=[{"id": "", "input_type": "code"}],
+        )
 
-        for attachment in (NotebookAttachment(value="nb.ipynb"), NotebookAttachment(**raw)):
+        for attachment in (NotebookAttachment(value="nb.ipynb"), empty_id):
             await client.prompt_and_reply(
                 session_id=SESSION_ID,
                 prompt="review",

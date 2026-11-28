@@ -218,18 +218,15 @@ class TestRenderFromFile:
     async def test_specs_without_id_and_duplicates_ignored(self, tmp_path):
         """A spec without an id is skipped and a repeated id is rendered once."""
         _write(tmp_path, "nb.ipynb", _notebook([_code("x = 1\n", "c1")]))
-        raw = {
-            "value": "nb.ipynb",
-            "type": "notebook",
-            "mimetype": NOTEBOOK_MIME,
-            "cells": [
-                {"id": "c1", "input_type": "code"},
-                {"id": "c1", "input_type": "code"},
-                {"input_type": "code"},
-            ],
-        }
+        attachment = NotebookAttachment(value="nb.ipynb", mimetype=NOTEBOOK_MIME)
+        # Skip chat-model validation to exercise legacy raw specs.
+        attachment.cells = [
+            {"id": "c1", "input_type": "code"},
+            {"id": "c1", "input_type": "code"},
+            {"input_type": "code"},
+        ]
 
-        text = await _render(NotebookAttachment(**raw), tmp_path)
+        text = await _render(attachment, tmp_path)
 
         assert text.count("Cell 1 of 1") == 1
         assert "The user attached 1 cell from" in text
